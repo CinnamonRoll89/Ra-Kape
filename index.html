@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ra Kape — Premium coffee shop with online ordering. Browse our menu of coffees, non-coffee drinks, and snacks. Order for pickup or delivery.">
+  <meta name="theme-color" content="#2C1A0E">
+  <title>Ra Kape — Your Daily Ritual</title>
+  <link rel="stylesheet" href="style.css"> 
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+</head>
+<body>
+  <ul id="menu-list"></ul>
+
+  <script src="js/supabase-client.js"></script>
+  <script>
+    // Fetch menu and display it
+    async function loadMenu() {
+      const { data, error } = await supabaseClient
+        .from('v_menu')           // use the view
+        .select('*');
+
+      if (error) {
+        console.error('Error loading menu:', error.message);
+        return;
+      }
+
+      const list = document.getElementById('menu-list');
+      data.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.product_name} — ₱${item.price}`;
+        list.appendChild(li);
+      });
+    }
+
+    loadMenu();
+  </script>
+
+<div id="scrollProgress" class="scroll-progress"></div>
+
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="container flex-between">
+    <a class="nav-logo" href="#" onclick="Pages.show('home')" aria-label="Ra Kape home">
+      <div class="nav-logo-icon" aria-hidden="true">☕</div>
+      Ra Kape
+    </a>
+
+    <ul class="nav-links" role="list">
+      <li><a href="#page-home">Home</a></li>
+      <li><a href="#page-menu">Menu</a></li>
+      <li><a href="#page-cart">Order Online</a></li>
+      <li><a href="#page-about">About Us</a></li>
+      <li><a href="#page-contact">Contact Us</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="btn-cart" onclick="Pages.show('cart')" aria-label="View cart">
+        🛒
+        <span class="cart-count" id="cartCountNav" style="display:none;">0</span>
+      </button>
+
+      <a id="navLoginLink" href="#" onclick="Pages.show('login')" class="btn btn-primary btn-sm">
+        Sign In
+      </a>
+      
+      <!-- Added Create Account button for desktop navigation -->
+      <a id="navRegisterLink" href="#" onclick="Pages.show('register')" class="btn btn-secondary btn-sm">
+        Sign Up
+      </a>
+
+      <div id="navUserMenu" class="flex gap-1" style="display:none; align-items:center;">
+        <span style="font-size:0.85rem; font-weight:600; color:var(--espresso);">
+          👤 <span id="navUserName"></span>
+        </span>
+        <button onclick="Auth.logout()" class="btn btn-secondary btn-sm">Log Out</button>
+      </div>
+
+      <button class="hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+  <a href="#page-home">🏠 Home</a>
+  <a href="#page-menu">☕ Menu</a>
+  <a href="#page-cart">🛒 Order Online</a>
+  <a href="#page-about">📖 About Us</a>
+  <a href="#page-contact">📞 Contact Us</a>
+  <a href="#" onclick="Pages.show('login')" style="color:var(--caramel);">🔑 Sign In</a>
+  <!-- Added Create Account link for mobile navigation -->
+  <a href="#" onclick="Pages.show('register')" style="color:var(--caramel);">✨ Create Account</a>
+</nav>
+
+<main id="page-home" class="page-section">
+
+  <section class="hero" aria-labelledby="heroHeading">
+    <div class="hero-grain" aria-hidden="true"></div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-text">
+          <div class="hero-kicker">Crafted with passion</div>
+          <h1 class="hero-title" id="heroHeading">
+            Brewed to <em>Perfection,</em> Served with Love
+          </h1>
+          <p class="hero-desc">
+            From single-origin espresso to local Filipino favorites — Ra Kape is your neighborhood coffee ritual, now at your fingertips.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-gold btn-lg" onclick="Pages.show('menu')">
+              Explore Menu
+            </button>
+            <button class="btn btn-outline-white btn-lg" onclick="Pages.show('cart')">
+              Order Now
+            </button>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-stat-num">20+</div>
+              <div class="hero-stat-label">Menu Items</div>
+            </div>
+            <div>
+              <div class="hero-stat-num">3</div>
+              <div class="hero-stat-label">Branches</div>
+            </div>
+            <div>
+              <div class="hero-stat-num">100%</div>
+              <div class="hero-stat-label">Fresh Daily</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-cup-scene">
+            <div class="hero-circle-bg"></div>
+            <div class="hero-cup-emoji">☕</div>
+            <div class="hero-floating-tag tag-1">🏆 Best in Naga</div>
+            <div class="hero-floating-tag tag-2">🌱 Local Beans</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="features-strip" aria-label="Why Ra Kape">
+    <div class="container">
+      <div class="features-grid stagger">
+        <div class="feature-item">
+          <span class="feature-icon" aria-hidden="true">🚀</span>
+          <h4>Fast Pickup</h4>
+          <p>Ready in 10 minutes — skip the queue</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon" aria-hidden="true">🛵</span>
+          <h4>Delivery Available</h4>
+          <p>Door-to-door across Naga City</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon" aria-hidden="true">🌿</span>
+          <h4>Locally Sourced</h4>
+          <p>Beans from Camarines Sur</p>
+        </div>
+        <div class="feature-item">
+          <span class="feature-icon" aria-hidden="true">👤</span>
+          <h4>Save Your Orders</h4>
+          <p>Reorder your favorites instantly</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="featuredHeading">
+    <div class="container">
+      <header class="section-header fade-in">
+        <div class="section-label">Most Loved</div>
+        <h2 id="featuredHeading">Customer Favorites</h2>
+        <p>Our most-ordered items — because good taste gets around.</p>
+      </header>
+      <div class="grid-4 stagger" id="featuredProducts">
+      </div>
+      <div class="text-center mt-4 fade-in">
+        <button class="btn btn-secondary" onclick="Pages.show('menu')">View Full Menu →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--warm-white);" aria-labelledby="aboutTeaserHeading">
+    <div class="container">
+      <div class="about-teaser">
+        <div class="about-img-collage" aria-hidden="true">
+          <div class="collage-img collage-img-main">☕</div>
+          <div class="collage-img collage-img-secondary">🌿</div>
+        </div>
+        <div class="about-text fade-in">
+          <div class="section-label">Our Story</div>
+          <h2 id="aboutTeaserHeading">More Than Coffee — A Community Ritual</h2>
+          <blockquote class="about-quote">
+            "Every cup we serve carries the warmth of home and the craft of our mountains."
+          </blockquote>
+          <p>
+            Ra Kape started as a small stall in Naga City, born from a belief that exceptional coffee shouldn't be a luxury — it should be a daily joy for everyone.
+          </p>
+          <div class="mt-4">
+            <button class="btn btn-primary" onclick="Pages.show('about')">Read Our Story →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="locationsHeading">
+    <div class="container">
+      <header class="section-header fade-in">
+        <div class="section-label">Find Us</div>
+        <h2 id="locationsHeading">Our Branches</h2>
+        <p>Three locations across Naga City — always nearby.</p>
+      </header>
+      <div class="grid-3 stagger">
+        <div class="location-card">
+          <div class="location-icon" aria-hidden="true">📍</div>
+          <h4>QC Main Branch</h4>
+          <p>123 Francia Avenue, Naga City — Our flagship store, open daily.</p>
+          <div class="location-detail">🕐 6:00 AM – 10:00 PM</div>
+        </div>
+        <div class="location-card">
+          <div class="location-icon" aria-hidden="true">📍</div>
+          <h4>Magsaysay Branch</h4>
+          <p>456 Magsaysay Ave, Naga City — Near Basilica Church.</p>
+          <div class="location-detail">🕐 7:00 AM – 9:00 PM</div>
+        </div>
+        <div class="location-card">
+          <div class="location-icon" aria-hidden="true">📍</div>
+          <h4>Panganiban Branch</h4>
+          <p>789 Panganiban Ave, Naga City — The late-night crowd's favorite.</p>
+          <div class="location-detail">🕐 8:00 AM – 11:00 PM</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div style="background:var(--espresso);padding:4rem 0;" aria-label="Order now call to action">
+    <div class="container text-center">
+      <div class="section-label">Ready to Order?</div>
+      <h2 style="color:var(--cream);margin:0.75rem 0 1rem;">Your Perfect Cup is One Click Away</h2>
+      <p style="color:rgba(249,244,236,0.65);margin-bottom:2rem;">Skip the queue and place your order online for fresh pickup or island-wide delivery.</p>
+      <button class="btn btn-gold btn-lg" onclick="Pages.show('menu')">Browse Our Full Menu 🛒</button>
+    </div>
+  </div>
+
+</main>
+
+<main id="page-menu" class="page-section">
+  <header class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="#" onclick="Pages.show('home')">Home</a>
+          <span class="breadcrumb-sep" aria-hidden="true">›</span>
+          <span>Our Menu</span>
+        </nav>
+        <div class="section-label">Our Offerings</div>
+        <h1>The Ra Kape Menu</h1>
+        <p>Sourced from high-altitude local farms, crafted into pure comfort. From espresso classics to sweet fresh bites — find your favorite.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="category-tabs" role="tablist" aria-label="Menu categories">
+        <button class="tab-btn active" data-cat="all" role="tab" aria-selected="true" onclick="Menu.setCategory('all')">All Items</button>
+        <button class="tab-btn" data-cat="coffee" role="tab" aria-selected="false" onclick="Menu.setCategory('coffee')">☕ Coffee</button>
+        <button class="tab-btn" data-cat="non-coffee" role="tab" aria-selected="false" onclick="Menu.setCategory('non-coffee')">🍵 Non-Coffee</button>
+        <button class="tab-btn" data-cat="snacks" role="tab" aria-selected="false" onclick="Menu.setCategory('snacks')">🍪 Snacks</button>
+      </div>
+      <div class="grid-4" id="productsGrid" role="list" aria-label="Products">
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="page-cart" class="page-section">
+  <header class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="#" onclick="Pages.show('home')">Home</a>
+          <span class="breadcrumb-sep" aria-hidden="true">›</span>
+          <span>Order Online</span>
+        </nav>
+        <div class="section-label">Order Online</div>
+        <h1>Your Cart</h1>
+        <p>Review your items and choose how you'd like to receive your order.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div id="cartEmpty" class="hidden">
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">🛒</span>
+          <h3>Your cart is empty</h3>
+          <p>Looks like you haven't added anything to your cart yet.</p>
+          <button class="btn btn-primary mt-3" onclick="Pages.show('menu')">Go to Menu</button>
+        </div>
+      </div>
+
+      <div id="cartContent" class="cart-grid">
+        <div>
+          <div class="card" style="padding:1.5rem;overflow-x:auto;">
+            <table class="cart-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Quantity</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cartTableBody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="padding:1.5rem;">
+            <h3 style="color:var(--espresso);margin-bottom:1.2rem;border-bottom:1px solid var(--border);padding-bottom:0.5rem;">Order Summary</h3>
+            
+            <div style="margin-bottom:1.5rem;">
+              <label class="form-label" style="margin-bottom:0.5rem;display:block;">Fulfillment Method</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                <button class="btn btn-secondary order-type-btn active" data-type="pickup" onclick="Cart.setType('pickup')">🏃 Pickup</button>
+                <button class="btn btn-secondary order-type-btn" data-type="delivery" onclick="Cart.setType('delivery')">🛵 Delivery</button>
+              </div>
+            </div>
+
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="summarySubtotal">₱0</span>
+            </div>
+            <div class="summary-row" id="deliveryRow">
+              <span>Delivery Fee</span>
+              <span id="summaryDelivery">₱0</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span id="summaryTotal">₱0</span>
+            </div>
+
+            <button class="btn btn-primary btn-full mt-3" onclick="Cart.checkout()">
+              Proceed to Checkout ☕
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="page-about" class="page-section">
+  <header class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="#" onclick="Pages.show('home')">Home</a>
+          <span class="breadcrumb-sep" aria-hidden="true">›</span>
+          <span>About Us</span>
+        </nav>
+        <div class="section-label">Our Story</div>
+        <h1>About Ra Kape</h1>
+        <p>A humble celebration of highland bean craft, local flavors, and standard coffeehouse warmth.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="story-grid">
+        <div class="story-img" aria-hidden="true">☕</div>
+        <div class="fade-in">
+          <h2 style="color:var(--espresso);margin-bottom:1.5rem;">Our Roots & philosophy</h2>
+          <blockquote class="about-quote">
+            "We didn't just open a coffee shop. We created a place where people slow down."
+          </blockquote>
+          <p>
+            Ra Kape began in 2018 as a humble sidewalk stall along Francia Avenue, Naga City. Our founder, Christian Orbita, started with one espresso machine, a dream, and a deep love for Filipino coffee culture.
+          </p>
+          <p style="margin-top:1rem;">
+            The name <em>Ra Kape</em> — a playful mix of the Filipino word "kape" (coffee) and "Ra," short for "tara" — reflects our mission: to bring warmth and clarity to every person's day, one cup at a time.
+          </p>
+          <p style="margin-top:1rem;">
+            Today, we operate three branches, employ 40 local baristas, and source our beans exclusively from highland farms in Camarines Sur.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--warm-white);" aria-labelledby="valuesHeading">
+    <div class="container">
+      <header class="section-header fade-in">
+        <div class="section-label">What We Stand For</div>
+        <h2 id="valuesHeading">Our Values</h2>
+      </header>
+      <div class="values-grid stagger">
+        <div class="value-card">
+          <span class="value-icon" aria-hidden="true">🌱</span>
+          <h4>Locally Sourced</h4>
+          <p>Every bean is sourced directly from Philippine highland farmers, ensuring fair trade and freshness.</p>
+        </div>
+        <div class="value-card">
+          <span class="value-icon" aria-hidden="true">🤝</span>
+          <h4>Community First</h4>
+          <p>We create spaces — not just shops. Ra Kape branches are gathering places for students, workers, and families.</p>
+        </div>
+        <div class="value-card">
+          <span class="value-icon" aria-hidden="true">🏆</span>
+          <h4>Craft Excellence</h4>
+          <p>From precise brewing ratios to freshly rolled pastries, we hold every element to artisanal standards.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="page-contact" class="page-section">
+  <header class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="#" onclick="Pages.show('home')">Home</a>
+          <span class="breadcrumb-sep" aria-hidden="true">›</span>
+          <span>Contact Us</span>
+        </nav>
+        <div class="section-label">Get in Touch</div>
+        <h1>Contact Us</h1>
+        <p>We'd love to hear from you — suggestions, inquiries, or just a hello.</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="fade-in">
+          <h3 style="color:var(--espresso);margin-bottom:1.5rem;">Send Us a Message</h3>
+          <div class="form-card" style="padding:2rem;">
+            <form id="contactForm" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="contactName">Your Name</label>
+                  <input class="form-input" type="text" id="contactName" name="name" placeholder="Juan dela Cruz" required autocomplete="name">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="contactEmail">Email Address</label>
+                  <input class="form-input" type="email" id="contactEmail" name="email" placeholder="juan@email.com" required autocomplete="email">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="contactSubject">Subject</label>
+                <input class="form-input" type="text" id="contactSubject" name="subject" placeholder="Order inquiry, feedback, etc.">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="contactMessage">Message</label>
+                <textarea class="form-textarea" id="contactMessage" name="message" placeholder="Tell us what's on your mind..." required rows="5"></textarea>
+              </div>
+              <button class="btn btn-primary btn-full" type="submit">
+                Send Message ✉
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="fade-in">
+          <h3 style="color:var(--espresso);margin-bottom:1.5rem;">Our Contact Information</h3>
+          <p style="margin-bottom:1.5rem;">Reach out via phone or email, or drop by one of our three Naga City locations. We respond to digital messages within 24 hours.</p>
+          
+          <div class="contact-info-item">
+            <div class="contact-info-icon" aria-hidden="true">📞</div>
+            <div class="contact-info-text">
+              <h5>Call or Text</h5>
+              <p>+63 992 313 3608 / (02) 8888 1234</p>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon" aria-hidden="true">✉</div>
+            <div class="contact-info-text">
+              <h5>Email Address</h5>
+              <p>hello@rakape.ph / orders@rakape.ph</p>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon" aria-hidden="true">💼</div>
+            <div class="contact-info-text">
+              <h5>Careers & Business</h5>
+              <p>hr@rakape.ph / franchise@rakape.ph</p>
+            </div>
+          </div>
+
+          <h5 style="margin-top:2rem;color:var(--text-muted);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;">Follow Our Ritual</h5>
+          <div class="social-links">
+            <a href="#" class="social-btn" aria-label="Facebook">📘</a>
+            <a href="#" class="social-btn" aria-label="Instagram">📸</a>
+            <a href="#" class="social-btn" aria-label="TikTok">🎵</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="page-login" class="page-section">
+  <div class="auth-page">
+    <div class="auth-visual" aria-hidden="true">
+      <div class="auth-visual-emoji">☕</div>
+      <h2>Welcome Back</h2>
+      <p>Sign in to quickly checkout, access past transactions, and save delivery routes.</p>
+    </div>
+    <div class="flex-center" style="padding:2rem;">
+      <div style="width:100%; max-width:400px;">
+        <h2 style="color:var(--espresso);margin-bottom:0.5rem;">Sign In</h2>
+        <p style="margin-bottom:2rem;font-size:0.95rem;">Enter your details below to continue.</p>
+        
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginUser">Username</label>
+            <input class="form-input" type="text" id="loginUser" required autocomplete="username" placeholder="yourusername">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPass">Password</label>
+            <div style="position:relative;">
+              <input class="form-input" type="password" id="loginPass" required autocomplete="current-password" placeholder="••••••••">
+              <button type="button" class="toggle-btn" aria-label="Toggle password visibility">👁</button>
+            </div>
+          </div>
+          <div class="form-error show" id="loginError" role="alert" style="display:none;"></div>
+          <button class="btn btn-primary btn-full mt-3" type="submit" style="padding:0.9rem;">
+            Sign In →
+          </button>
+        </form>
+        <div class="form-divider">or</div>
+        <p style="text-align:center;font-size:0.9rem;">
+          New to Ra Kape? <a href="#" onclick="Pages.show('register')" style="color:var(--caramel);font-weight:600;">Create an account →</a>
+        </p>
+        <p style="text-align:center;margin-top:0.75rem;">
+          <a href="#" onclick="Pages.show('home')" style="font-size:0.85rem;color:var(--text-light);">← Back to home</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- UPDATED REGISTRATION SECTION -->
+<main id="page-register" class="page-section">
+  <div class="auth-page">
+    <div class="auth-visual" aria-hidden="true">
+      <div class="auth-visual-emoji">🌿</div>
+      <h2>Join Ra Kape</h2>
+      <p>Create an account to place orders, track your history, and enjoy exclusive perks.</p>
+    </div>
+    <div class="flex-center" style="padding:2rem;">
+      <div style="width:100%; max-width:400px;">
+        <h2 style="color:var(--espresso);margin-bottom:0.5rem;">Create Account</h2>
+        <p style="margin-bottom:2rem;font-size:0.95rem;">Join our community today.</p>
+        
+        <form id="registerForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="regUser">Choose Username</label>
+            <input class="form-input" type="text" id="regUser" required autocomplete="username" placeholder="username123">
+          </div>
+
+          <!-- NEW EMAIL FIELD -->
+          <div class="form-group">
+            <label class="form-label" for="regEmail">Email Address</label>
+            <input class="form-input" type="email" id="regEmail" required autocomplete="email" placeholder="you@gmail.com">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="regPass">Create Password</label>
+            <div style="position:relative;">
+              <input class="form-input" type="password" id="regPass" required autocomplete="new-password" placeholder="••••••••">
+              <button type="button" class="toggle-btn" aria-label="Toggle password visibility">👁</button>
+            </div>
+          </div>
+
+          <!-- NEW DELIVERY OPTION TOGGLE -->
+          <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem;">
+            <input type="checkbox" id="regDeliveryOpt" style="width: 16px; height: 16px; cursor: pointer;">
+            <label class="form-label" for="regDeliveryOpt" style="margin-bottom: 0; cursor: pointer;">I want my orders delivered</label>
+          </div>
+
+          <!-- NEW DELIVERY ADDRESS FIELD (HIDDEN BY DEFAULT) -->
+          <div class="form-group" id="regAddressGroup" style="display: none;">
+            <label class="form-label" for="regAddress">Delivery Address</label>
+            <textarea class="form-textarea" id="regAddress" rows="3" placeholder="Enter your full delivery address"></textarea>
+          </div>
+
+          <div class="form-error show" id="registerError" role="alert" style="display:none;"></div>
+          <button class="btn btn-primary btn-full mt-3" type="submit" style="padding:0.9rem;">
+            Register Account 🎉
+          </button>
+        </form>
+        
+        <div class="form-divider">or</div>
+        <p style="text-align:center;font-size:0.9rem;">
+          Already have an account? <a href="#" onclick="Pages.show('login')" style="color:var(--caramel);font-weight:600;">Sign in instead →</a>
+        </p>
+        <p style="text-align:center;margin-top:0.75rem;">
+          <a href="#" onclick="Pages.show('home')" style="font-size:0.85rem;color:var(--text-light);">← Back to home</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="#" onclick="Pages.show('home')">
+          <div class="nav-logo-icon">☕</div>
+          Ra Kape
+        </a>
+        <p style="color:rgba(249,244,236,0.5);margin-top:1rem;font-size:0.9rem;max-width:240px;">
+          Your local coffee house ritual, reimagined for online seamless ordering. Premium beans, authentic comfort.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h5>Quick Links</h5>
+        <ul class="footer-links" role="list">
+          <li><a href="#" onclick="Pages.show('home')">Home Page</a></li>
+          <li><a href="#" onclick="Pages.show('menu')">Our Menu</a></li>
+          <li><a href="#" onclick="Pages.show('cart')">Order Online</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h5>Company</h5>
+        <ul class="footer-links" role="list">
+          <li><a href="#" onclick="Pages.show('about')">Our Story</a></li>
+          <li><a href="#" onclick="Pages.show('about')">Locations</a></li>
+          <li><a href="#" onclick="Pages.show('contact')">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h5>Account</h5>
+        <ul class="footer-links" role="list">
+          <li><a href="#" onclick="Pages.show('login')">Sign In</a></li>
+          <li><a href="#" onclick="Pages.show('register')">Create Account</a></li>
+          <li><a href="#" onclick="Pages.show('cart')">My Cart</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2025 Ra Kape. All rights reserved.</span>
+      <span>Naga City, Philippines 🇵🇭</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
